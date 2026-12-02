@@ -12,14 +12,27 @@ import liquibase.diff.ObjectDifferences;
 import liquibase.structure.DatabaseObject;
 import liquibase.structure.core.Index;
 
+/**
+ * {@link HibernateToLiquibaseDiff} for PostgreSQL. Additionally ignores the index type of pgvector
+ * indexes ({@code hnsw}, {@code ivfflat}), which Liquibase would otherwise report as a change from
+ * {@code btree}.
+ *
+ * {@snippet file="de/cronn/liquibase/changelog/generator/postgresql/JavadocExamples.java" region="generateDiff"}
+ */
 public class HibernateToLiquibaseDiffForPostgres extends HibernateToLiquibaseDiff {
 
 	private static final Set<String> WELL_KNOWN_PGVECTOR_INDEX_TYPES = Set.of("hnsw", "ivfflat");
 
+	/**
+	 * Creates a diff generator for PostgreSQL.
+	 *
+	 * @param changeSetAuthor the author to set on the generated changesets
+	 */
 	public HibernateToLiquibaseDiffForPostgres(String changeSetAuthor) {
 		super(changeSetAuthor);
 	}
 
+	/** {@inheritDoc} */
 	@Override
 	protected AbstractJdbcDatabase createDatabase() {
 		return new PostgresDatabase();
@@ -38,6 +51,7 @@ public class HibernateToLiquibaseDiffForPostgres extends HibernateToLiquibaseDif
 			   && WELL_KNOWN_PGVECTOR_INDEX_TYPES.contains(difference.getComparedValue().toString().toLowerCase(Locale.ROOT));
 	}
 
+	/** {@inheritDoc} */
 	@Override
 	protected void handleChangedObject(DiffResult result, DatabaseObject obj,
 									   ObjectDifferences differences) {
