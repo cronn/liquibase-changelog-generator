@@ -11,7 +11,6 @@ plugins {
     `java-test-fixtures`
     id("org.springframework.boot") version "latest.release" apply false
     id("io.spring.dependency-management") version "latest.release" apply false
-    id("org.jreleaser") version "latest.release"
     id("com.diffplug.spotless") version "latest.release"
     id("de.cronn.validation-files") version "latest.release" apply false
 }
@@ -149,12 +148,6 @@ allprojects {
                 }
             }
         }
-        repositories {
-            maven {
-                name = "staging"
-                url = uri(layout.buildDirectory.dir("staging-deploy"))
-            }
-        }
     }
 
     extensions.configure<SigningExtension> {
@@ -189,31 +182,6 @@ javaComponent.withVariantsFromConfiguration(configurations["testFixturesRuntimeE
 tasks.wrapper {
     gradleVersion = "9.8.2"
     distributionType = Wrapper.DistributionType.ALL
-}
-
-jreleaser {
-    signing {
-        setActive("NEVER")
-    }
-    deploy {
-        maven {
-            mavenCentral {
-                create("sonatype") {
-                    setActive("RELEASE")
-                    sign = false
-                    url = "https://central.sonatype.com/api/v1/publisher"
-                    allprojects.forEach { p ->
-                        stagingRepository(
-                            p.layout.buildDirectory
-                                .dir("staging-deploy")
-                                .get()
-                                .asFile.path,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 spotless {
