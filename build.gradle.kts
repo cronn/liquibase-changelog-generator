@@ -79,6 +79,15 @@ allprojects {
         dependsOn(tasks.named("test"))
     }
 
+    tasks.withType<Javadoc> {
+        (options as StandardJavadocDocletOptions).apply {
+            addBooleanOption("Xdoclint:all", true)
+            addBooleanOption("Werror", true)
+            addStringOption("-snippet-path", rootProject.file("postgresql/src/test/java").path)
+            links("https://docs.oracle.com/en/java/javase/21/docs/api/")
+        }
+    }
+
     val sourcesJar =
         tasks.register<Jar>("sourcesJar") {
             archiveClassifier = "sources"
