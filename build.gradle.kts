@@ -24,7 +24,7 @@ allprojects {
     apply(plugin = "signing")
 
     group = "de.cronn"
-    version = "2.1-SNAPSHOT"
+    version = "2.1"
 
     repositories {
         mavenCentral()
